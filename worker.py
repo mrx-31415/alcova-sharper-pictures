@@ -44,8 +44,12 @@ class Worker:
 
     @staticmethod
     def real():
-        import sharpen
-        return sharpen.Sharpener()
+        import torch
+        if torch.cuda.is_available():
+            import sharpen
+            return sharpen.Sharpener()
+        import plain
+        return plain.Sharpener()
 
     def read(self):
         for line in sys.stdin:

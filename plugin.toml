@@ -9,7 +9,7 @@ runtime = "python-3.12"
 setup = "setup.sh"
 adds = ["better-picture"]
 reads = ["picture"]
-sites = ["huggingface.co", "cas-bridge.xethub.hf.co", "codeload.github.com", "pypi.org", "files.pythonhosted.org"]
+sites = ["huggingface.co", "cas-bridge.xethub.hf.co", "codeload.github.com", "github.com", "release-assets.githubusercontent.com", "download.pytorch.org", "pypi.org", "files.pythonhosted.org"]
 gpu = true
 
 [settings]

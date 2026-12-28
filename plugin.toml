@@ -2,7 +2,7 @@
 manifest = 1
 id = "sharper-pictures"
 name = "Sharper pictures"
-version = "0.2.0"
+version = "0.3.0"
 protocol = 1
 command = "run"
 runtime = "python-3.12"
@@ -14,6 +14,8 @@ gpu = true
 
 [settings]
 longest_side = 1600
+texture = 85
 
 [help]
 longest_side = "How large a picture may become, in pixels. It is never made more than four times larger"
+texture = "How much of the original's fine texture, such as skin and grain, is put back where the model smoothed it away, in percent. 0 leaves the picture as the model made it"

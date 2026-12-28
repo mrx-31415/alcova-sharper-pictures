@@ -75,3 +75,14 @@ def test_waits_for_room_on_the_card(tmp_path):
 
 def test_says_plainly_that_the_card_is_full(tmp_path):
     assert ask(tmp_path, (100, 100), rooms=[False] * 9, patience=-1)['message'].startswith('The graphics card has no room')
+
+
+def test_texture_comes_back_only_where_it_was_lost():
+    np = pytest.importorskip('numpy')
+    import texture
+    grain = np.random.default_rng(1).normal(128, 12, (400, 300)).clip(0, 255).astype(np.uint8)
+    before, smooth = Image.fromarray(grain).convert('RGB'), Image.new('RGB', (300, 400), (128, 128, 128))
+    rough = lambda im: float(np.asarray(im.convert('L'), float).std())
+    assert rough(texture.back(smooth, before, .85)) > .7 * rough(before)
+    assert abs(rough(texture.back(before, before, .85)) - rough(before)) < .5       # nothing lost, nothing added
+    assert texture.back(smooth.resize((900, 1200)), before).getextrema()[0] == (128, 128)     # enlarged a lot: it has none at this scale

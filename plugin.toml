@@ -1,0 +1,19 @@
+# A worker plugin for Alcova: small portraits and covers made larger and sharper with SeedVR2.
+manifest = 1
+id = "sharper-pictures"
+name = "Sharper pictures"
+version = "0.1.0"
+protocol = 1
+command = "run"
+runtime = "python-3.12"
+setup = "setup.sh"
+adds = ["better-picture"]
+reads = ["picture"]
+sites = ["huggingface.co", "cas-bridge.xethub.hf.co", "codeload.github.com", "pypi.org", "files.pythonhosted.org"]
+gpu = true
+
+[settings]
+longest_side = 1600
+
+[help]
+longest_side = "How large a picture may become, in pixels. It is never made more than four times larger"

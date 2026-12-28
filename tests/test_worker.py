@@ -1,0 +1,64 @@
+"""The protocol and the sizes, with a stand-in for the model."""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+import sizes  # noqa: E402
+
+
+@pytest.mark.parametrize('w,h,want', [(266, 328, (1064, 1312)), (400, 600, (1066, 1600)), (1600, 900, None), (1400, 900, None), (100, 100, (400, 400))])
+def test_sizes(w, h, want):
+    assert sizes.target(w, h, 1600) == want
+
+
+FAKE = '''
+import sys; sys.path.insert(0, {root!r})
+import worker
+from PIL import Image
+class S:
+    def make(self, im, size, step):
+        {wait}
+        step(.5); return Image.new('RGB', size) if {black} else im.resize(size)
+worker.Worker(S).run()
+'''
+
+
+def ask(tmp_path, size, then=None, black=False):
+    """Starts one job and gives its last answer. Input stays open while it works, as Alcova keeps it."""
+    pic = tmp_path / 'in.png'
+    Image.new('RGB', size, (200, 180, 160)).save(pic)
+    code = FAKE.format(root=str(ROOT), black=black, wait='import time; time.sleep(.3)' if then else 'pass')
+    p = subprocess.Popen([sys.executable, '-c', code], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+    for m in [{'type': 'start', 'job': '1', 'input': {'picture': str(pic), 'out': str(tmp_path)}, 'settings': {}}, *([then] if then else [])]:
+        p.stdin.write(json.dumps(m) + '\n')
+    p.stdin.flush()
+    assert json.loads(p.stdout.readline()) == {'type': 'ready', 'protocol': 1}
+    while (m := json.loads(p.stdout.readline()))['type'] == 'progress':
+        assert 0 <= m['done'] <= 1
+    p.communicate(timeout=10)
+    assert p.returncode == 0
+    return m
+
+
+def test_makes_a_larger_one(tmp_path):
+    assert ask(tmp_path, (100, 150)) == {'type': 'result', 'job': '1', 'media': {'file': 'picture.webp'}}
+    assert Image.open(tmp_path / 'picture.webp').size == (400, 600)
+
+
+def test_leaves_a_large_one(tmp_path):
+    assert ask(tmp_path, (1600, 1000))['media'] is None
+
+
+def test_a_black_result_is_an_error(tmp_path):
+    assert ask(tmp_path, (100, 100), black=True)['type'] == 'error'
+    assert not (tmp_path / 'picture.webp').exists()
+
+
+def test_cancel(tmp_path):
+    assert ask(tmp_path, (100, 100), then={'type': 'cancel', 'job': '1'})['type'] == 'cancelled'

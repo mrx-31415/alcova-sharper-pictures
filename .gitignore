@@ -1,0 +1,8 @@
+venv/
+engine/
+engine.part/
+weights
+work/
+store/
+__pycache__/
+.pytest_cache/

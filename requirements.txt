@@ -1,0 +1,17 @@
+torch==2.14.1
+torchvision
+torchsde
+numpy>=1.25
+einops
+transformers>=4.50.3
+safetensors>=0.4.2
+aiohttp>=3.11.8
+pyyaml
+Pillow>=11.3
+scipy
+tqdm
+psutil
+av>=17.1
+requests
+comfy-aimdo==0.6.2
+comfy-kitchen==0.2.45

@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT))
 import sizes  # noqa: E402
 
 
-@pytest.mark.parametrize('w,h,want', [(266, 328, (1064, 1312)), (400, 600, (1066, 1600)), (1600, 900, None), (1400, 900, None), (100, 100, (400, 400))])
+@pytest.mark.parametrize('w,h,want', [(266, 328, (1064, 1312)), (400, 600, (1066, 1600)), (1600, 900, (1600, 900)), (1400, 900, (1600, 1028)), (2001, 1333, (2002, 1334)), (3000, 2000, None), (100, 100, (400, 400))])
 def test_sizes(w, h, want):
     assert sizes.target(w, h, 1600) == want
 
@@ -55,7 +55,7 @@ def test_makes_a_larger_one(tmp_path):
 
 
 def test_leaves_a_large_one(tmp_path):
-    assert ask(tmp_path, (1600, 1000))['media'] is None
+    assert ask(tmp_path, (3000, 1000))['media'] is None
 
 
 def test_a_black_result_is_an_error(tmp_path):

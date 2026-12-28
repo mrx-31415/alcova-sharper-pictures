@@ -1,8 +1,8 @@
-# A worker plugin for Alcova: small portraits and covers made larger and sharper with SeedVR2.
+# A worker plugin for Alcova: photos and covers made larger and sharper with SeedVR2.
 manifest = 1
 id = "sharper-pictures"
 name = "Sharper pictures"
-version = "0.4.0"
+version = "1.0.0"
 protocol = 1
 command = "run"
 runtime = "python-3.12"

@@ -2,7 +2,7 @@
 manifest = 1
 id = "sharper-pictures"
 name = "Sharper pictures"
-version = "1.0.0"
+version = "1.0.1"
 protocol = 1
 command = "run"
 runtime = "python-3.12"

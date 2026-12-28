@@ -50,8 +50,8 @@ def ask(tmp_path, size, then=None, black=False, rooms=(), patience=60, notes=Non
 
 
 def test_makes_a_larger_one(tmp_path):
-    assert ask(tmp_path, (100, 150)) == {'type': 'result', 'job': '1', 'media': {'file': 'picture.webp'}}
-    assert Image.open(tmp_path / 'picture.webp').size == (400, 600)
+    assert ask(tmp_path, (100, 150)) == {'type': 'result', 'job': '1', 'media': {'file': 'picture.jpg'}}
+    assert Image.open(tmp_path / 'picture.jpg').size == (400, 600)
 
 
 def test_leaves_a_large_one(tmp_path):
@@ -60,7 +60,7 @@ def test_leaves_a_large_one(tmp_path):
 
 def test_a_black_result_is_an_error(tmp_path):
     assert ask(tmp_path, (100, 100), black=True)['type'] == 'error'
-    assert not (tmp_path / 'picture.webp').exists()
+    assert not (tmp_path / 'picture.jpg').exists()
 
 
 def test_cancel(tmp_path):

@@ -140,7 +140,12 @@ class Worker:
             made = texture.settle(made, before, much)
         if not alike(made, before):
             raise RuntimeError("the result doesn't look like the picture")
-        made.save(os.path.join(inp['out'], 'picture.webp'), quality=92, method=4)
+        # Saved with next to no loss: Alcova makes the smaller ones its pages show from this. WebP at 92 took the fine grain
+        # away and left a grid of 4 by 4 pixels, which showed in calm places. Only see-through ones need WebP.
+        if made.mode == 'RGB':
+            made.save(os.path.join(inp['out'], 'picture.jpg'), quality=98, subsampling=0, optimize=True)
+            return {'file': 'picture.jpg'}
+        made.save(os.path.join(inp['out'], 'picture.webp'), quality=98, method=4)
         return {'file': 'picture.webp'}
 
 

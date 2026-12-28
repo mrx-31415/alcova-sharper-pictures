@@ -7,6 +7,8 @@ BANDS = (0, 1, 2, 4, 8, 16)  # blur radii, in pixels of the result: what lies be
 FULL, NONE = 1.6, 2.6        # enlarged so many times or less, all texture is put back, and from the second on nothing: there
                              # the original has no texture at this scale, only the noise of its compression
 
+LIGHT = np.array([.299, .587, .114], np.float32)
+
 
 def most(size):
     """How much harder than the original something may be drawn, by its size in pixels of the original. The finest is what the
@@ -45,9 +47,9 @@ def settle(made, before, texture=0.85):
     """`made`, with as much texture as `before` has and no more contrast. Colours stay as the model made them."""
     times = made.width / before.width
     texture = texture * min(1, max(0, (NONE - times) / (NONE - FULL)))
-    y, cb, cr = made.convert('RGB').convert('YCbCr').split()
-    new = np.asarray(y, np.float32)
-    old = np.asarray(before.convert('RGB').convert('L').resize(made.size, Image.LANCZOS), np.float32)
+    colours = np.asarray(made.convert('RGB'), np.float32)
+    new = colours @ LIGHT
+    old = np.asarray(before.convert('RGB').resize(made.size, Image.LANCZOS), np.float32) @ LIGHT
     news, olds = [blur(new, r) for r in BANDS], [blur(old, r) for r in BANDS]
     sure = float(np.interp(BANDS[-1] / times, (3, 6), (0, 1)))       # light and shade at large come from the original
     out = sure * olds[-1] + (1 - sure) * news[-1]
@@ -58,5 +60,5 @@ def settle(made, before, texture=0.85):
         out += a * np.minimum(1, most(coarse / times) * (had + .3) / have) ** 1.6
         if texture and coarse <= 4:
             out += texture * blur(np.sqrt(np.clip(1 - (have / had) ** 2, 0, 1)), 4) * b     # 0 where detail was kept or added
-    return Image.merge('YCbCr', (Image.fromarray(np.clip(out, 0, 255).round().astype(np.uint8)), cb, cr)).convert('RGB')
-
+    # Only the light changes, in one go: every rounding on the way adds a little noise.
+    return Image.fromarray(np.clip(colours + (out - new)[..., None], 0, 255).round().astype(np.uint8))

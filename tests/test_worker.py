@@ -25,15 +25,16 @@ class S:
     def make(self, im, size, step):
         {wait}
         step(.5); return Image.new('RGB', size) if {black} else im.resize(size)
-worker.Worker(S).run()
+rooms = iter({rooms})
+worker.Worker(S, room=lambda: next(rooms, True), patience={patience}).run()
 '''
 
 
-def ask(tmp_path, size, then=None, black=False):
+def ask(tmp_path, size, then=None, black=False, rooms=(), patience=60, notes=None):
     """Starts one job and gives its last answer. Input stays open while it works, as Alcova keeps it."""
     pic = tmp_path / 'in.png'
     Image.new('RGB', size, (200, 180, 160)).save(pic)
-    code = FAKE.format(root=str(ROOT), black=black, wait='import time; time.sleep(.3)' if then else 'pass')
+    code = FAKE.format(root=str(ROOT), black=black, rooms=list(rooms), patience=patience, wait='import time; time.sleep(.3)' if then else 'pass')
     p = subprocess.Popen([sys.executable, '-c', code], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
     for m in [{'type': 'start', 'job': '1', 'input': {'picture': str(pic), 'out': str(tmp_path)}, 'settings': {}}, *([then] if then else [])]:
         p.stdin.write(json.dumps(m) + '\n')
@@ -41,6 +42,8 @@ def ask(tmp_path, size, then=None, black=False):
     assert json.loads(p.stdout.readline()) == {'type': 'ready', 'protocol': 1}
     while (m := json.loads(p.stdout.readline()))['type'] == 'progress':
         assert 0 <= m['done'] <= 1
+        if notes is not None:
+            notes.append(m.get('note'))
     p.communicate(timeout=10)
     assert p.returncode == 0
     return m
@@ -62,3 +65,13 @@ def test_a_black_result_is_an_error(tmp_path):
 
 def test_cancel(tmp_path):
     assert ask(tmp_path, (100, 100), then={'type': 'cancel', 'job': '1'})['type'] == 'cancelled'
+
+
+def test_waits_for_room_on_the_card(tmp_path):
+    notes = []
+    assert ask(tmp_path, (100, 100), rooms=[False], notes=notes)['type'] == 'result'
+    assert 'Waiting for room on the graphics card' in notes
+
+
+def test_says_plainly_that_the_card_is_full(tmp_path):
+    assert ask(tmp_path, (100, 100), rooms=[False] * 9, patience=-1)['message'].startswith('The graphics card has no room')

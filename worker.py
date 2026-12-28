@@ -4,6 +4,7 @@ import os
 import queue
 import sys
 import threading
+import time
 import traceback
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -17,7 +18,12 @@ from PIL import Image, ImageChops, ImageOps, ImageStat  # noqa: E402
 import sizes  # noqa: E402
 
 IDLE = 60           # seconds without a job before it ends and gives the graphics card back. Alcova starts it again
+NEEDS = 6 * 2**30       # the models and what they work in, on a card of 8 GB
+PATIENCE = 480      # seconds to wait for room on the graphics card. Alcova ends a job after 10 minutes
 MOST_OFF = 40       # how far the result may be from the picture it came from, of 255
+
+
+FULL = 'The graphics card has no room: another program is using its memory. Try again when that is done'
 
 
 def say(m):
@@ -29,16 +35,31 @@ class Cancelled(Exception):
     pass
 
 
+class OutOfMemoryError(Exception):
+    """No room on the card, by the name PyTorch gives it."""
+
+
 def alike(made, before):
     """A black or wild result is a failure of the card, and must not reach anyone as a better picture."""
     a, b = (x.convert('RGB').resize((64, 64), Image.BOX) for x in (made, before))
     return sum(ImageStat.Stat(ImageChops.difference(a, b)).mean) / 3 <= MOST_OFF
 
 
+def room():
+    """Whether the graphics card has room for the model. Other programs use it too, and may hold nearly all of it."""
+    import torch
+    if not torch.cuda.is_available():
+        return True
+    free, all_of_it = torch.cuda.mem_get_info()
+    return free >= min(NEEDS, 0.85 * all_of_it)       # a smaller card gets its chance when it is empty
+
+
 class Worker:
-    def __init__(self, load=None):
+    def __init__(self, load=None, room=room, patience=PATIENCE):
         self.load = load or self.real
+        self.room, self.patience = room, patience
         self.sharpener = None
+        self.busy = False                     # it did something, so it may hold memory
         self.inbox = queue.Queue()
         threading.Thread(target=self.read, daemon=True).start()
 
@@ -63,7 +84,7 @@ class Worker:
         say({'type': 'ready', 'protocol': 1})
         while True:
             try:
-                m = self.inbox.get(timeout=IDLE if self.sharpener else None)
+                m = self.inbox.get(timeout=IDLE if self.busy else None)
             except queue.Empty:
                 return
             if m is None:
@@ -71,13 +92,17 @@ class Worker:
             if m.get('type') != 'start':
                 continue                      # a cancel for a job that is over
             job = m['job']
+            self.busy = True
             try:
                 say({'type': 'result', 'job': job, 'media': self.job(job, m.get('input') or {}, m.get('settings') or {})})
             except Cancelled:
                 say({'type': 'cancelled', 'job': job})
             except Exception as e:           # noqa: BLE001: the job fails, the worker stays
                 traceback.print_exc(file=sys.stderr)
-                say({'type': 'error', 'job': job, 'message': f'{type(e).__name__}: {e}'[:300]})
+                full = type(e).__name__ == 'OutOfMemoryError'
+                say({'type': 'error', 'job': job, 'message': FULL if full else f'{type(e).__name__}: {e}'[:300]})
+                if full:
+                    return                    # what it loaded so far would stay on the card
 
     def step(self, job, done, note=None):
         """Progress, and the place where a cancel takes effect."""
@@ -99,6 +124,12 @@ class Worker:
         if size is None:
             return None                      # large enough already
         if self.sharpener is None:
+            until = time.monotonic() + self.patience
+            while not self.room():
+                if time.monotonic() > until:
+                    raise OutOfMemoryError
+                self.step(job, 0.01, 'Waiting for room on the graphics card')
+                time.sleep(2)
             self.step(job, 0.02, 'Loading the model')
             self.sharpener = self.load()
         self.step(job, 0.1, 'Making it sharper')

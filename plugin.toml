@@ -18,4 +18,4 @@ texture = 85
 
 [help]
 longest_side = "How large a picture may become, in pixels. It is never made more than four times larger"
-texture = "How much of the original's fine texture, such as skin and grain, is put back where the model smoothed it away, in percent. 0 leaves the picture as the model made it"
+texture = "Percent of the original's skin and grain texture to put back where the model smoothed it. 0 is off"

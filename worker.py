@@ -135,9 +135,9 @@ class Worker:
         self.step(job, 0.1, 'Making it sharper')
         made = self.sharpener.make(before, size, lambda d: self.step(job, 0.1 + 0.85 * d))
         much = min(100, max(0, int(settings.get('texture', 85)))) / 100
-        if much and made.mode == 'RGB':      # see-through ones are logos: they have no texture
+        if made.mode == 'RGB':      # see-through ones are logos: they have no texture
             import texture
-            made = texture.back(made, before, much)
+            made = texture.settle(made, before, much)
         if not alike(made, before):
             raise RuntimeError("the result doesn't look like the picture")
         made.save(os.path.join(inp['out'], 'picture.webp'), quality=92, method=4)

@@ -83,6 +83,8 @@ def test_texture_comes_back_only_where_it_was_lost():
     grain = np.random.default_rng(1).normal(128, 12, (400, 300)).clip(0, 255).astype(np.uint8)
     before, smooth = Image.fromarray(grain).convert('RGB'), Image.new('RGB', (300, 400), (128, 128, 128))
     rough = lambda im: float(np.asarray(im.convert('L'), float).std())
-    assert rough(texture.back(smooth, before, .85)) > .7 * rough(before)
-    assert abs(rough(texture.back(before, before, .85)) - rough(before)) < .5       # nothing lost, nothing added
-    assert texture.back(smooth.resize((900, 1200)), before).getextrema()[0] == (128, 128)     # enlarged a lot: it has none at this scale
+    assert rough(texture.settle(smooth, before, .85)) > .7 * rough(before)
+    assert abs(rough(texture.settle(before, before, .85)) - rough(before)) < .5       # nothing lost, nothing added
+    wave = lambda much: Image.fromarray(np.tile(128 + much * np.sin(np.arange(300) / 5), (400, 1)).astype(np.uint8)).convert('RGB')
+    assert rough(texture.settle(wave(60), wave(30), .85)) < 1.25 * rough(wave(30))       # drawn twice as hard, and set right
+    assert rough(texture.settle(smooth.resize((900, 1200)), before)) < 2     # enlarged a lot: it has none at this scale

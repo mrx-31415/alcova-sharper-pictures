@@ -10,7 +10,7 @@ if [ "$card" ]; then
   venv/bin/python -m pip install -q --disable-pip-version-check -r requirements.txt
 else
   # Linux has packages without the parts for cards, which are gigabytes.
-  [ "$(uname -s)" != Linux ] || venv/bin/python -m pip install -q --disable-pip-version-check --index-url https://download.pytorch.org/whl/cpu torch==2.14.1
+  [ "$(uname -s)" != Linux ] || venv/bin/python -m pip install -q --disable-pip-version-check --index-url https://download.pytorch.org/whl/cpu torch==2.14.1 torchvision
   venv/bin/python -m pip install -q --disable-pip-version-check -r requirements-plain.txt
 fi
 # The engine is ComfyUI (GPL 3), fetched from its own site and used as a library: no server, no pages.

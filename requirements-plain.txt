@@ -1,4 +1,5 @@
 torch==2.14.1
+torchvision
 numpy>=1.25
 safetensors>=0.4.2
 Pillow>=11.3

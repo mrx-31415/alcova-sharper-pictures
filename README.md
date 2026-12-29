@@ -6,12 +6,14 @@ A plugin for [Alcova](https://github.com/mrx-31415/alcova) that makes performers
 - A small picture becomes up to four times larger, up to 1600 pixels on its longest side. A large one keeps its size and only becomes sharper.
 - The model tends to smooth skin and to draw shadows too hard. The plugin compares its result with the original, puts the original's fine
   texture back and keeps the contrast close to it. How much texture is a setting.
+- An original that is blurry itself, such as a frame of an old video, has no texture to put back. It is drawn twice instead, from a clean
+  and from a grainy start, and the bands that compression left in its colours are evened out.
 - It draws detail that a small picture doesn't have, so a face can come out a little different. That is why nothing is kept before you have looked.
 
 ## What it needs
 
 - **A Linux computer with an NVIDIA card of 8 GB**, joined to Alcova as a worker, and about 12 GB of disk for the model and packages. Tried
-  on an RTX 2070: 2 to 3 seconds for most pictures, up to 11 for the largest. The first one takes about 10.
+  on an RTX 2070: 2 to 3 seconds for most pictures, up to 11 for the largest, and twice that for blurry ones. The first one takes about 10.
 - **Without a card** it uses a simpler model, which takes from 10 seconds to more than a minute for a picture. The result is softer.
 - Not tried on Windows, Mac or cards of other makes.
 

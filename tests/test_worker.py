@@ -88,3 +88,50 @@ def test_texture_comes_back_only_where_it_was_lost():
     wave = lambda much: Image.fromarray(np.tile(128 + much * np.sin(np.arange(300) / 5), (400, 1)).astype(np.uint8)).convert('RGB')
     assert rough(texture.settle(wave(60), wave(30), .85)) < 1.25 * rough(wave(30))       # drawn twice as hard, and set right
     assert rough(texture.settle(smooth.resize((900, 1200)), before)) < 2     # enlarged a lot: it has none at this scale
+
+
+def scene(soft):
+    """Made-up picture with detail of all sizes, as a photo has, and the same one out of focus."""
+    import numpy as np
+    import texture
+    a = sum(texture.blur(np.random.default_rng(s).normal(0, 1, (400, 600)).astype('float32'), 2 ** s) * 2 ** s for s in range(6))
+    a = texture.blur(a, soft)
+    return Image.fromarray((128 + 40 * a / a.std()).clip(0, 255).astype('uint8')).convert('RGB')
+
+
+def test_tells_a_blurry_one_from_a_good_one():
+    import blurry
+    assert not blurry.is_blurry(scene(0))
+    assert blurry.is_blurry(scene(3))
+    assert not blurry.is_blurry(scene(3).resize((150, 100)))        # small is something else
+
+
+def test_bands_go_and_edges_stay():
+    import blurry
+    import numpy as np
+    slope = np.tile(np.linspace(60, 120, 600, dtype=np.float32), (100, 1))
+    a = np.stack([np.round(slope / 4) * 4, slope * 0 + 90, np.round(slope / 5) * 5], -1)
+    a[:, 400:] += 60
+    b = blurry.without_bands(a.copy())
+    steps = [np.abs(np.diff(x[50, 40:360], axis=0)).max() for x in (a, b)]
+    assert steps[0] >= 4 and steps[1] < 2
+    assert abs((b[50, 403] - b[50, 396]).mean() - (a[50, 403] - a[50, 396]).mean()) < 6
+
+
+@pytest.mark.parametrize('draws,times', [(True, 2), (False, 1)])
+def test_a_blurry_one_is_drawn_from_two_starts(draws, times):
+    import blurry
+    import numpy as np
+    seen, done = [], []
+
+    class Model:
+        def make(self, im, size, step):
+            seen.append(im.size)
+            step(1)
+            return im.resize(size)
+    Model.draws = draws
+    im = scene(3)
+    made = blurry.make(Model(), im, (1200, 800), done.append)
+    assert made.size == (1200, 800) and len(seen) == times and done == sorted(done) and done[-1] <= 1
+    assert np.abs(np.asarray(made.resize(im.size), float) - np.asarray(im, float)).mean() < 4
+    assert made.tobytes() == blurry.make(Model(), im, (1200, 800), done.append).tobytes()

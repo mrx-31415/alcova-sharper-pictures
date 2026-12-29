@@ -38,6 +38,8 @@ def tensor(im):
 
 
 class Sharpener:
+    draws = True        # detail that isn't there, and how much depends on what it starts from
+
     def __init__(self):
         w = os.path.join(HERE, 'weights')
         self.small_card = torch.cuda.get_device_properties(0).total_memory < SMALL_CARD

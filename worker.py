@@ -133,11 +133,18 @@ class Worker:
             self.step(job, 0.02, 'Loading the model')
             self.sharpener = self.load()
         self.step(job, 0.1, 'Making it sharper')
-        made = self.sharpener.make(before, size, lambda d: self.step(job, 0.1 + 0.85 * d))
-        much = min(100, max(0, int(settings.get('texture', 85)))) / 100
-        if made.mode == 'RGB':      # see-through ones are logos: they have no texture
-            import texture
-            made = texture.settle(made, before, much)
+        import blurry
+        import texture
+
+        def far(d):
+            self.step(job, 0.1 + 0.85 * d)
+        solid = not before.has_transparency_data        # see-through ones are logos: they have no texture
+        if solid and blurry.is_blurry(before):
+            made = blurry.make(self.sharpener, before, size, far)
+        else:
+            made = self.sharpener.make(before, size, far)
+            if solid:
+                made = texture.settle(made, before, min(100, max(0, int(settings.get('texture', 85)))) / 100)
         if not alike(made, before):
             raise RuntimeError("the result doesn't look like the picture")
         # Saved with next to no loss: Alcova makes the smaller ones its pages show from this. WebP at 92 took the fine grain

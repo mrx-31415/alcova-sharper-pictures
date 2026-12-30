@@ -4,11 +4,11 @@ Makes the photos of performers and the covers of scenes in [Alcova](https://gith
 
 ![Three soft, compressed pictures become sharp as a line goes over them](docs/soft.webp)
 
-*Soft and full of compression, as covers from old videos often are.*
+*Blurry and full of compression, as covers of old videos can be.*
 
 ![Three small photos become larger and sharper](docs/small.webp)
 
-*Small photos, 400 pixels wide.*
+*Small photos, 240 pixels wide.*
 
 ## What it does
 
@@ -32,10 +32,16 @@ and small letters can turn into others. If that happens, go back to the original
 
 ## What it needs
 
-- **A Linux computer with an NVIDIA card of 8 GB**, joined to Alcova as a worker, and about 12 GB of disk for the model and packages. Tried
-  on an RTX 2070: 2 to 3 seconds for most pictures, up to 11 for the largest, and twice that for blurry ones. The first one takes about 10.
-- **Without a card** it uses a simpler model, which takes from 10 seconds to more than a minute for a picture. The result is softer.
-- Not tried on Windows, Mac or cards of other makes.
+A Linux computer: the one Alcova runs on, or another that is joined to it as a worker.
+
+| | With an NVIDIA card | Without one |
+|---|---|---|
+| **Needs** | 8 GB of graphics memory or more | Any processor |
+| **Result** | The best, as on this page | Softer: a simpler model without the training for soft covers |
+| **A picture takes** | A few seconds | From 10 seconds to more than a minute |
+| **Disk** | About 12 GB | Much less, as the large model isn't fetched |
+
+Which of the two it uses is found out by itself. It hasn't been tried on Windows, Mac or cards of other makes.
 
 `setup.sh` fetches the packages, [ComfyUI](https://github.com/comfyanonymous/ComfyUI), used as a library, and the models, which are checked
 against their hashes. After that nothing leaves your own computers.

@@ -27,15 +27,21 @@ def falls(im):
     return float((fine - coarse) / 3)
 
 
+def far_gone(im):
+    """So blurry, or so much compressed, that the finest detail is only what the compression made. Half as large, it shows."""
+    half = im.resize((im.width // 2, im.height // 2), Image.BOX)
+    return min(half.size) >= 160 and falls(im) >= FALLS and falls(half) < FALLS
+
+
 def is_blurry(im):
-    return min(im.size) >= 160 and falls(im) < FALLS        # a tiny one is small, not blurry: the model is made for those
+    return min(im.size) >= 160 and (falls(im) < FALLS or far_gone(im))      # a tiny one is small, not blurry: the model is made for those
 
 
 def training(im):
     """Which training suits a blurry picture. It was made with and liked on covers, which are wide. Faces keep the model as it is."""
     if im.width <= im.height:
         return None
-    return 'very-soft' if falls(im) < VERY else 'soft'
+    return 'very-soft' if falls(im) < VERY or far_gone(im) else 'soft'
 
 
 def without_squares(im, n=4):

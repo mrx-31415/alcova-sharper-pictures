@@ -10,8 +10,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs')
 # Which part of each shows: left, top and width, as parts of the picture. The height follows from the shape.
-SOFT = {'redhead-soft': (.29, .02, .5), 'lavender-soft': (.36, .1, .4), 'lake-soft': (.24, .1, .34)}
-SMALL = {'summer-small': (.2, .1, .62), 'river-small': (.2, .02, .62), 'blossom-small': (.27, .54, .46)}
+SOFT = {'lavender-worn34': (.36, .1, .4), 'lake-worn26': (.24, .1, .34), 'rocks-worn34': (.3, .05, .34)}
+SMALL = {'summer-tiny240': (.2, .1, .62), 'river-tiny240': (.2, .02, .62), 'blossom-tiny240': (.27, .54, .46)}
 
 
 def part(folder, side, name, box, size):
@@ -75,4 +75,4 @@ def pairs(folder, parts, to, size=(440, 330), gap=6):
 if __name__ == '__main__':
     moving(sys.argv[1], SOFT, 'soft.webp')
     moving(sys.argv[1], SMALL, 'small.webp')
-    pairs(sys.argv[1], {'redhead-soft': (.4, .1, .36), 'rocks-soft': (.3, .06, .34), 'makeup-small': (.36, .1, .34)}, 'close.jpg')
+    pairs(sys.argv[1], {'redhead-worn26': (.36, .1, .4), 'makeup-worn26': (.3, .06, .4), 'lake-worn34': (.26, .16, .26)}, 'close.jpg')

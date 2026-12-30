@@ -1,11 +1,12 @@
 """The protocol and the sizes, with a stand-in for the model."""
+import io
 import json
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
-from PIL import Image
+from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -169,3 +170,19 @@ def test_the_model_wears_the_training_while_it_draws(tmp_path, soft, tall, want)
     w.sharpener, w.step = Model(), lambda *a: None
     assert w.job('1', {'picture': str(tmp_path / 'in.png'), 'out': str(tmp_path)}, {}) == {'file': 'picture.jpg'}
     assert seen == want and not on
+
+
+def test_one_so_blurry_that_only_compression_is_left_counts_too():
+    import blurry
+    import numpy as np
+    dice = np.random.default_rng(3)
+    # As in a photo, the finer the detail, the less there is of it.
+    f = np.hypot(np.fft.fftfreq(640)[:, None], np.fft.rfftfreq(960)[None])
+    y = np.fft.irfft2(np.fft.rfft2(dice.normal(0, 1, (640, 960))) / np.maximum(f, .002) ** 1.4, (640, 960))
+    sharp = Image.fromarray((128 + 40 * y / y.std()).clip(0, 255).astype(np.uint8)).convert('RGB')
+    f = io.BytesIO()
+    sharp.filter(ImageFilter.GaussianBlur(2.6)).save(f, 'JPEG', quality=40)
+    gone = Image.open(f).convert('RGB')
+    assert blurry.falls(gone) >= blurry.FALLS       # by its finest detail alone it would pass for a sharp one
+    assert blurry.is_blurry(gone) and blurry.training(gone) == 'very-soft'
+    assert not blurry.is_blurry(sharp)

@@ -6,6 +6,7 @@ import sys
 import threading
 import time
 import traceback
+from contextlib import nullcontext
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -140,7 +141,8 @@ class Worker:
             self.step(job, 0.1 + 0.85 * d)
         solid = not before.has_transparency_data        # see-through ones are logos: they have no texture
         if solid and blurry.is_blurry(before):
-            made = blurry.make(self.sharpener, before, size, far)
+            with self.sharpener.trained(blurry.training(before)) if hasattr(self.sharpener, 'trained') else nullcontext():
+                made = blurry.make(self.sharpener, before, size, far)
         else:
             made = self.sharpener.make(before, size, far)
             if solid:

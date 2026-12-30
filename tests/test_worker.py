@@ -135,3 +135,37 @@ def test_a_blurry_one_is_drawn_from_two_starts(draws, times):
     assert made.size == (1200, 800) and len(seen) == times and done == sorted(done) and done[-1] <= 1
     assert np.abs(np.asarray(made.resize(im.size), float) - np.asarray(im, float)).mean() < 4
     assert made.tobytes() == blurry.make(Model(), im, (1200, 800), done.append).tobytes()
+
+
+def test_only_a_wide_blurry_one_gets_a_training():
+    import blurry
+    assert blurry.training(scene(3)) == 'very-soft'
+    assert blurry.training(scene(4)) == 'soft'
+    assert blurry.training(scene(3).rotate(90, expand=True)) is None        # a portrait
+
+
+@pytest.mark.parametrize('soft,tall,want', [(3, False, ['very-soft']), (4, False, ['soft']), (3, True, [None]), (0, False, [])])
+def test_the_model_wears_the_training_while_it_draws(tmp_path, soft, tall, want):
+    import worker
+    from contextlib import contextmanager
+    seen, on = [], []
+
+    class Model:
+        draws = True
+
+        @contextmanager
+        def trained(self, name):
+            seen.append(name)
+            on.append(1)
+            yield
+            on.pop()
+
+        def make(self, im, size, step=lambda d: None):
+            assert bool(on) == bool(want)          # a portrait is drawn in the same way, by the model as it is
+            return im.convert('RGB').resize(size)
+    im = scene(soft)
+    (im.rotate(90, expand=True) if tall else im).save(tmp_path / 'in.png')
+    w = worker.Worker.__new__(worker.Worker)
+    w.sharpener, w.step = Model(), lambda *a: None
+    assert w.job('1', {'picture': str(tmp_path / 'in.png'), 'out': str(tmp_path)}, {}) == {'file': 'picture.jpg'}
+    assert seen == want and not on

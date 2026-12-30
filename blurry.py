@@ -6,6 +6,7 @@ from PIL import Image
 from texture import LIGHT, blur
 
 FALLS = -2.1        # good photos lie between -1 and -1.6
+VERY = -2.45        # from here on the crispest of the trained models was liked best, in a blind comparison
 SMALL = 14          # a larger step than this, in levels, is an edge of the picture itself
 GRAIN = 5           # levels. The model draws softer from a grainy picture, and harder from a clean one:
 CLEAN = .65         # this much of the harder one looks best
@@ -16,16 +17,25 @@ def light(im):
     return np.asarray(im.convert('RGB'), np.float32) @ LIGHT
 
 
-def is_blurry(im):
-    """By how fast the detail falls off from features to texture, in powers of two for each half octave."""
-    if min(im.size) < 160:
-        return False                    # small, not blurry: the model is made for those
+def falls(im):
+    """How fast the detail falls off from features to texture, in powers of two for each half octave."""
     y = light(im)
     f = np.fft.rfft2((y - y.mean()) * np.outer(np.hanning(y.shape[0]), np.hanning(y.shape[1])))
     r = np.hypot(np.fft.fftfreq(y.shape[0])[:, None], np.fft.rfftfreq(y.shape[1])[None])
     p = np.abs(f) ** 2
     coarse, fine = (np.log2(p[(r >= a) & (r < a * 2 ** .5)].mean() + 1e-6) for a in (.088, .25))
-    return bool((fine - coarse) / 3 < FALLS)
+    return float((fine - coarse) / 3)
+
+
+def is_blurry(im):
+    return min(im.size) >= 160 and falls(im) < FALLS        # a tiny one is small, not blurry: the model is made for those
+
+
+def training(im):
+    """Which training suits a blurry picture. It was made with and liked on covers, which are wide. Faces keep the model as it is."""
+    if im.width <= im.height:
+        return None
+    return 'very-soft' if falls(im) < VERY else 'soft'
 
 
 def without_squares(im, n=4):

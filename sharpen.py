@@ -15,6 +15,7 @@ from comfy_extras import nodes_seedvr as sv  # noqa: E402
 from PIL import Image  # noqa: E402
 
 import seethrough  # noqa: E402
+import trained  # noqa: E402
 
 SEED = 7            # the same picture always gives the same result
 SMALL_CARD = 11 * 2**30
@@ -48,6 +49,10 @@ class Sharpener:
         with torch.inference_mode():
             self.model = comfy.sd.load_diffusion_model(os.path.join(w, 'seedvr2_3b_int8_convrot.safetensors'))
             self.vae = comfy.sd.VAE(sd=comfy.utils.load_torch_file(os.path.join(w, 'seedvr2_ema_vae_fp16.safetensors')))
+
+    def trained(self, name):
+        """The model with what it learned for soft covers, for as long as this is open."""
+        return trained.wear(self.model, os.path.join(HERE, 'weights', f'{name}.safetensors') if name else None)
 
     def make(self, im, size, step=lambda done: None):
         """The picture at `size`. See-through parts keep their shape: the model only knows solid pictures."""

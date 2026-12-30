@@ -135,6 +135,7 @@ class Worker:
             self.sharpener = self.load()
         self.step(job, 0.1, 'Making it sharper')
         import blurry
+        import smallfaces
         import texture
 
         def far(d):
@@ -142,7 +143,11 @@ class Worker:
         solid = not before.has_transparency_data        # see-through ones are logos: they have no texture
         with self.sharpener.trained() if solid and hasattr(self.sharpener, 'trained') else nullcontext(False) as trained:
             if trained or not solid:         # the trained model needs no help: it learned from good, soft and compressed ones alike
-                made = self.sharpener.make(before, size, far)
+                faces = smallfaces.find(before, size) if trained else []
+                whole = 1 / (1 + .6 * len(faces))        # how much of the time the whole picture takes
+                made = self.sharpener.make(before, size, lambda d: far(d * whole))
+                if faces:
+                    made = smallfaces.again(self.sharpener, before, made, faces, lambda d: far(whole + d * (1 - whole)))
             elif blurry.is_blurry(before):
                 made = blurry.make(self.sharpener, before, size, far)
             else:

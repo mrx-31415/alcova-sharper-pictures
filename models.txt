@@ -1,5 +1,7 @@
 # file, sha256, where from. SeedVR2 by ByteDance Seed: Apache 2.0.
 seedvr2_3b_int8_convrot.safetensors c3dec8bcc5916843a8a858572970597462e1f2dc598d6dfd818f6cd40f53a157 https://huggingface.co/Comfy-Org/SeedVR2/resolve/a31b4bb015e3c4c5e0f518cfbe071c808e3929ce/diffusion_models/seedvr2_3b_int8_convrot.safetensors
 seedvr2_ema_vae_fp16.safetensors 20678548f420d98d26f11442d3528f8b8c94e57ee046ef93dbb7633da8612ca1 https://huggingface.co/Comfy-Org/SeedVR2/resolve/a31b4bb015e3c4c5e0f518cfbe071c808e3929ce/vae/seedvr2_ema_vae_fp16.safetensors
+# YuNet by Shiqi Yu and others: MIT. Finds the small faces, on the processor.
+face_detection_yunet_2023mar.onnx 8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4 https://huggingface.co/opencv/face_detection_yunet/resolve/3cc26e7f1014a5ee5d74a42acee58bafc9d0a310/face_detection_yunet_2023mar.onnx
 # 4xNomosWebPhoto RealPLKSR by Philip Hofmann (Phhofm): CC BY 4.0. For computers without a graphics card.
 webphoto-realplksr.safetensors 9be0228f98156a100d6636d99b373ed2785b999723f9adc4cca504329ab157f2 https://github.com/Phhofm/models/releases/download/4xNomosWebPhoto_RealPLKSR/4xNomosWebPhoto_RealPLKSR.safetensors

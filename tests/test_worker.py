@@ -176,6 +176,58 @@ def test_the_trained_model_draws_every_solid_picture_by_itself(tmp_path, monkeyp
         assert helped == (['blurry'] if soft else ['settle'])      # as before, when the file isn't there
 
 
+def test_a_small_face_is_made_again_and_the_rest_stays(tmp_path, monkeypatch):
+    import numpy as np
+    import smallfaces
+    import worker
+    from contextlib import contextmanager
+    made, done = [], []
+
+    class Model:
+        @contextmanager
+        def trained(self):
+            yield True
+
+        def make(self, im, size, step=lambda d: None):
+            made.append(size)
+            step(1)
+            return im.resize(size) if len(made) == 1 else Image.new('RGB', size, (250, 0, 0))
+    scene(0).save(tmp_path / 'in.png')         # 600 x 400, and becomes 1600 x 1066
+    monkeypatch.setattr(smallfaces, 'find', lambda im, size: [[700, 500, 50, 60]])
+    w = worker.Worker.__new__(worker.Worker)
+    w.sharpener, w.step = Model(), lambda job, d, note=None: done.append(d)
+    f = w.job('1', {'picture': str(tmp_path / 'in.png'), 'out': str(tmp_path)}, {})['file']
+    a = np.asarray(Image.open(tmp_path / f)).astype(int)
+    red = (a[..., 0] - a[..., 1]) > 200
+    assert made[1:] == [(1024, 1024)] and red[530, 725]                # the face is new
+    y, x = np.nonzero((a[..., 0] - a[..., 1]) > 12)
+    assert 570 <= x.min() < x.max() <= 880 and 375 <= y.min() < y.max() <= 685            # and only what is around it
+    assert done == sorted(done) and done[-1] <= 1
+
+
+@pytest.mark.parametrize('face', [[0, 0, 30, 40], [1550, 860, 50, 60], [800, 400, 70, 90]])
+def test_the_part_around_a_face_stays_inside(face):
+    import smallfaces
+    x, y, side = smallfaces.place(face, (1600, 900))
+    assert x >= 0 and y >= 0 and x + side <= 1600 and y + side <= 900 and side >= 192
+    assert smallfaces.fade(side)[0].max() == 0 and smallfaces.fade(side)[side // 2, side // 2] == 1
+
+
+def test_only_faces_of_the_right_size_are_found(tmp_path, monkeypatch):
+    import sys
+    import types
+    import numpy as np
+    import smallfaces
+    assert smallfaces.find(scene(0), (1600, 1066)) == []               # without the finder there are none
+    (tmp_path / 'finder').write_bytes(b'')
+    monkeypatch.setattr(smallfaces, 'FINDER', str(tmp_path / 'finder'))
+    rows = np.zeros((4, 15), np.float32)
+    rows[:, 2] = [10, 32, 48, 200]          # as wide as they are at 1280: 12, 40, 60 and 250 in the result
+    finder = types.SimpleNamespace(detect=lambda a: (4, rows))
+    monkeypatch.setitem(sys.modules, 'cv2', types.SimpleNamespace(FaceDetectorYN=types.SimpleNamespace(create=lambda *a: finder)))
+    assert [round(f[2]) for f in smallfaces.find(scene(0), (1600, 1066))] == [60, 40]
+
+
 def test_one_so_blurry_that_only_compression_is_left_counts_too():
     import blurry
     import numpy as np

@@ -19,9 +19,10 @@ Makes the photos of performers and the covers of scenes in [Alcova](https://gith
   back and keeps the contrast close to it. How much texture is a setting.
 - **The original is always kept.** The sharper one is used as soon as it is made. Compare the two at any time, and go back with one press.
 
-![Close by: an eye, hair and sunglasses, before and after](docs/close.jpg)
+![Close by: three faces, before and after](docs/close.jpg)
 
-It draws detail that a small picture doesn't have, so a face can come out a little different. If one does, go back to the original.
+It draws detail that a small picture doesn't have, so a face can come out a little different,
+and small letters can turn into others. If that happens, go back to the original.
 
 ## How to use it
 

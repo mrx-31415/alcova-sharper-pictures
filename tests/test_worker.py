@@ -138,38 +138,42 @@ def test_a_blurry_one_is_drawn_from_two_starts(draws, times):
     assert made.tobytes() == blurry.make(Model(), im, (1200, 800), done.append).tobytes()
 
 
-def test_only_a_wide_blurry_one_gets_a_training():
+@pytest.mark.parametrize('soft', [0, 3])
+@pytest.mark.parametrize('there', [True, False])
+@pytest.mark.parametrize('solid', [True, False])
+def test_the_trained_model_draws_every_solid_picture_by_itself(tmp_path, monkeypatch, soft, there, solid):
     import blurry
-    assert blurry.training(scene(3)) == 'very-soft'
-    assert blurry.training(scene(4)) == 'soft'
-    assert blurry.training(scene(3).rotate(90, expand=True)) is None        # a portrait
-
-
-@pytest.mark.parametrize('soft,tall,want', [(3, False, ['very-soft']), (4, False, ['soft']), (3, True, [None]), (0, False, [])])
-def test_the_model_wears_the_training_while_it_draws(tmp_path, soft, tall, want):
+    import texture
     import worker
     from contextlib import contextmanager
-    seen, on = [], []
+    on, made, helped = [], [], []
 
     class Model:
         draws = True
 
         @contextmanager
-        def trained(self, name):
-            seen.append(name)
+        def trained(self):
             on.append(1)
-            yield
+            yield there
             on.pop()
 
         def make(self, im, size, step=lambda d: None):
-            assert bool(on) == bool(want)          # a portrait is drawn in the same way, by the model as it is
-            return im.convert('RGB').resize(size)
+            made.append(bool(on))
+            return im.resize(size)
+    settle, make = texture.settle, blurry.make
+    monkeypatch.setattr(texture, 'settle', lambda *a: helped.append('settle') or settle(*a))
+    monkeypatch.setattr(blurry, 'make', lambda *a: helped.append('blurry') or make(*a))
     im = scene(soft)
-    (im.rotate(90, expand=True) if tall else im).save(tmp_path / 'in.png')
+    if not solid:
+        im.putalpha(Image.linear_gradient('L').resize(im.size))
+    im.save(tmp_path / 'in.png')
     w = worker.Worker.__new__(worker.Worker)
     w.sharpener, w.step = Model(), lambda *a: None
-    assert w.job('1', {'picture': str(tmp_path / 'in.png'), 'out': str(tmp_path)}, {}) == {'file': 'picture.jpg'}
-    assert seen == want and not on
+    assert w.job('1', {'picture': str(tmp_path / 'in.png'), 'out': str(tmp_path)}, {})['file'].startswith('picture.') and not on
+    if there or not solid:
+        assert made == [solid] and not helped       # in one go, and nothing measured or put back
+    else:
+        assert helped == (['blurry'] if soft else ['settle'])      # as before, when the file isn't there
 
 
 def test_one_so_blurry_that_only_compression_is_left_counts_too():
@@ -184,5 +188,5 @@ def test_one_so_blurry_that_only_compression_is_left_counts_too():
     sharp.filter(ImageFilter.GaussianBlur(2.6)).save(f, 'JPEG', quality=40)
     gone = Image.open(f).convert('RGB')
     assert blurry.falls(gone) >= blurry.FALLS       # by its finest detail alone it would pass for a sharp one
-    assert blurry.is_blurry(gone) and blurry.training(gone) == 'very-soft'
+    assert blurry.is_blurry(gone)
     assert not blurry.is_blurry(sharp)

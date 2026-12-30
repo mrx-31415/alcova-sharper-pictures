@@ -140,13 +140,13 @@ class Worker:
         def far(d):
             self.step(job, 0.1 + 0.85 * d)
         solid = not before.has_transparency_data        # see-through ones are logos: they have no texture
-        if solid and blurry.is_blurry(before):
-            with self.sharpener.trained(blurry.training(before)) if hasattr(self.sharpener, 'trained') else nullcontext():
+        with self.sharpener.trained() if solid and hasattr(self.sharpener, 'trained') else nullcontext(False) as trained:
+            if trained or not solid:         # the trained model needs no help: it learned from good, soft and compressed ones alike
+                made = self.sharpener.make(before, size, far)
+            elif blurry.is_blurry(before):
                 made = blurry.make(self.sharpener, before, size, far)
-        else:
-            made = self.sharpener.make(before, size, far)
-            if solid:
-                made = texture.settle(made, before, min(100, max(0, int(settings.get('texture', 85)))) / 100)
+            else:
+                made = texture.settle(self.sharpener.make(before, size, far), before, min(100, max(0, int(settings.get('texture', 85)))) / 100)
         if not alike(made, before):
             raise RuntimeError("the result doesn't look like the picture")
         # Saved with next to no loss: Alcova makes the smaller ones its pages show from this. WebP at 92 took the fine grain

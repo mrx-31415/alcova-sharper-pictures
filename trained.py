@@ -1,4 +1,4 @@
-"""Small additions to the model (LoRA, rank 16), trained on soft and strongly compressed pictures. Each lies beside a layer of the
+"""Small additions to the model (LoRA), trained on good, soft and strongly compressed pictures. Each lies beside a layer of the
 transformer: its result is added to what the layer gives. Without the file the model works as it comes."""
 import os
 import types
@@ -47,7 +47,7 @@ def beside(layer, a, b):
 
 @contextmanager
 def wear(model, file):
-    if not file or not os.path.exists(file):
+    if not os.path.exists(file):
         yield False
         return
     dit, changed = model.model.diffusion_model, []

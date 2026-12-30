@@ -6,7 +6,6 @@ from PIL import Image
 from texture import LIGHT, blur
 
 FALLS = -2.1        # good photos lie between -1 and -1.6
-VERY = -2.45        # from here on the crispest of the trained models was liked best, in a blind comparison
 SMALL = 14          # a larger step than this, in levels, is an edge of the picture itself
 GRAIN = 5           # levels. The model draws softer from a grainy picture, and harder from a clean one:
 CLEAN = .65         # this much of the harder one looks best
@@ -35,13 +34,6 @@ def far_gone(im):
 
 def is_blurry(im):
     return min(im.size) >= 160 and (falls(im) < FALLS or far_gone(im))      # a tiny one is small, not blurry: the model is made for those
-
-
-def training(im):
-    """Which training suits a blurry picture. It was made with and liked on covers, which are wide. Faces keep the model as it is."""
-    if im.width <= im.height:
-        return None
-    return 'very-soft' if falls(im) < VERY or far_gone(im) else 'soft'
 
 
 def without_squares(im, n=4):

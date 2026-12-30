@@ -1,14 +1,33 @@
 # Sharper pictures
 
-A plugin for [Alcova](https://github.com/mrx-31415/alcova) that makes performers' photos and scenes' covers larger and sharper, with
-[SeedVR2](https://huggingface.co/ByteDance-Seed/SeedVR2-3B). You compare the two and choose which to keep. The original is never touched.
+Makes the photos of performers and the covers of scenes in [Alcova](https://github.com/mrx-31415/alcova) larger and sharper, on your own computer.
 
-- A small picture becomes up to four times larger, up to 1600 pixels on its longest side. A large one keeps its size and only becomes sharper.
-- The model tends to smooth skin and to draw shadows too hard. The plugin compares its result with the original, puts the original's fine
-  texture back and keeps the contrast close to it. How much texture is a setting.
-- An original that is blurry itself, such as a frame of an old video, has no texture to put back. It is drawn twice instead, from a clean
-  and from a grainy start, and the bands that compression left in its colours are evened out.
-- It draws detail that a small picture doesn't have, so a face can come out a little different. That is why nothing is kept before you have looked.
+![Three soft, compressed pictures become sharp as a line goes over them](docs/soft.webp)
+
+*Soft and full of compression, as covers from old videos often are.*
+
+![Three small photos become larger and sharper](docs/small.webp)
+
+*Small photos, 400 pixels wide.*
+
+## What it does
+
+- **Small pictures become large.** Up to four times larger, up to 1600 pixels on the longest side. A large one keeps its size and only
+  becomes sharper.
+- **Soft covers become clear.** A blurry or much compressed picture is drawn by a version of the model that was trained on just those.
+- **People keep looking real.** Such models tend to smooth skin and to draw shadows too hard. The plugin puts the original's fine texture
+  back and keeps the contrast close to it. How much texture is a setting.
+- **The original is always kept.** The sharper one is used as soon as it is made. Compare the two at any time, and go back with one press.
+
+![Close by: an eye, hair and sunglasses, before and after](docs/close.jpg)
+
+It draws detail that a small picture doesn't have, so a face can come out a little different. If one does, go back to the original.
+
+## How to use it
+
+1. In Alcova, open **Settings → Plugins**, install **Sharper pictures** and choose the computer it runs on.
+2. For one picture, open the performer or scene, press **Edit** and then **Improve photo** or **Improve cover**.
+3. For many, use **Select several** in a list, or **Small photos and covers** in the plugin's settings for all that are small.
 
 ## What it needs
 
@@ -20,9 +39,14 @@ A plugin for [Alcova](https://github.com/mrx-31415/alcova) that makes performers
 `setup.sh` fetches the packages, [ComfyUI](https://github.com/comfyanonymous/ComfyUI), used as a library, and the models, which are checked
 against their hashes. After that nothing leaves your own computers.
 
+## The photos on this page
+
+They are free of copyright (CC0), and were made small or soft for this page before the plugin got them. [Who took them](docs/PHOTOS.md).
+
 ## Working on it
 
 - Tests: `uv run --no-project --with pytest --with pillow --with numpy python -m pytest tests`
+- `scripts/pictures.py` makes the pictures on this page.
 - `python3 scripts/build.py` makes the package and the list for Alcova in `dist/`.
 - A release: raise `version` in `plugin.toml`, then push a tag such as `v1.0.0`. GitHub runs the tests, builds and publishes it.
 

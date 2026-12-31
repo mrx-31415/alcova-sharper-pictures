@@ -2,20 +2,18 @@
 manifest = 1
 id = "sharper-pictures"
 name = "Sharper pictures"
-version = "1.0.1"
+version = "1.1.0"
 protocol = 1
 command = "run"
 runtime = "python-3.12"
 setup = "setup.sh"
 adds = ["better-picture"]
 reads = ["picture"]
-sites = ["huggingface.co", "cas-bridge.xethub.hf.co", "codeload.github.com", "github.com", "release-assets.githubusercontent.com", "download.pytorch.org", "pypi.org", "files.pythonhosted.org"]
+sites = ["huggingface.co", "cas-bridge.xethub.hf.co", "us.aws.cdn.hf.co", "codeload.github.com", "github.com", "release-assets.githubusercontent.com", "download.pytorch.org", "pypi.org", "files.pythonhosted.org"]
 gpu = true
 
 [settings]
 longest_side = 1600
-texture = 85
 
 [help]
 longest_side = "How large a picture may become, in pixels. It is never made more than four times larger"
-texture = "Percent of the original's skin and grain texture to put back where the model smoothed it. 0 is off"

@@ -16,16 +16,24 @@ def light(im):
     return np.asarray(im.convert('RGB'), np.float32) @ LIGHT
 
 
-def is_blurry(im):
-    """By how fast the detail falls off from features to texture, in powers of two for each half octave."""
-    if min(im.size) < 160:
-        return False                    # small, not blurry: the model is made for those
+def falls(im):
+    """How fast the detail falls off from features to texture, in powers of two for each half octave."""
     y = light(im)
     f = np.fft.rfft2((y - y.mean()) * np.outer(np.hanning(y.shape[0]), np.hanning(y.shape[1])))
     r = np.hypot(np.fft.fftfreq(y.shape[0])[:, None], np.fft.rfftfreq(y.shape[1])[None])
     p = np.abs(f) ** 2
     coarse, fine = (np.log2(p[(r >= a) & (r < a * 2 ** .5)].mean() + 1e-6) for a in (.088, .25))
-    return bool((fine - coarse) / 3 < FALLS)
+    return float((fine - coarse) / 3)
+
+
+def far_gone(im):
+    """So blurry, or so much compressed, that the finest detail is only what the compression made. Half as large, it shows."""
+    half = im.resize((im.width // 2, im.height // 2), Image.BOX)
+    return min(half.size) >= 160 and falls(im) >= FALLS and falls(half) < FALLS
+
+
+def is_blurry(im):
+    return min(im.size) >= 160 and (falls(im) < FALLS or far_gone(im))      # a tiny one is small, not blurry: the model is made for those
 
 
 def without_squares(im, n=4):

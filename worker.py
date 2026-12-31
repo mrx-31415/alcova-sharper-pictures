@@ -6,6 +6,7 @@ import sys
 import threading
 import time
 import traceback
+from contextlib import nullcontext
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -134,17 +135,23 @@ class Worker:
             self.sharpener = self.load()
         self.step(job, 0.1, 'Making it sharper')
         import blurry
+        import smallfaces
         import texture
 
         def far(d):
             self.step(job, 0.1 + 0.85 * d)
         solid = not before.has_transparency_data        # see-through ones are logos: they have no texture
-        if solid and blurry.is_blurry(before):
-            made = blurry.make(self.sharpener, before, size, far)
-        else:
-            made = self.sharpener.make(before, size, far)
-            if solid:
-                made = texture.settle(made, before, min(100, max(0, int(settings.get('texture', 85)))) / 100)
+        with self.sharpener.trained() if solid and hasattr(self.sharpener, 'trained') else nullcontext(False) as trained:
+            if trained or not solid:         # the trained model needs no help: it learned from good, soft and compressed ones alike
+                faces = smallfaces.find(before, size) if trained else []
+                whole = 1 / (1 + .6 * len(faces))        # how much of the time the whole picture takes
+                made = self.sharpener.make(before, size, lambda d: far(d * whole))
+                if faces:
+                    made = smallfaces.again(self.sharpener, before, made, faces, lambda d: far(whole + d * (1 - whole)))
+            elif blurry.is_blurry(before):
+                made = blurry.make(self.sharpener, before, size, far)
+            else:
+                made = texture.settle(self.sharpener.make(before, size, far), before)
         if not alike(made, before):
             raise RuntimeError("the result doesn't look like the picture")
         # Saved with next to no loss: Alcova makes the smaller ones its pages show from this. WebP at 92 took the fine grain

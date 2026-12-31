@@ -9,6 +9,7 @@ aiohttp>=3.11.8
 pyyaml
 Pillow>=11.3
 scipy
+opencv-python-headless>=4.10
 tqdm
 psutil
 av>=17.1

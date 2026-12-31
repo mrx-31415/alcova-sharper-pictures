@@ -25,7 +25,7 @@ fi
 models="${XDG_CACHE_HOME:-${HOME:?}/.cache}/alcova-sharper-pictures"
 mkdir -p "$models"
 grep -v '^#' models.txt | while read -r file sum url; do
-  case "$file" in seedvr2*) [ "$card" ] || continue ;; *) [ ! "$card" ] || continue ;; esac
+  case "$file" in seedvr2* | trained* | face_*) [ "$card" ] || continue ;; *) [ ! "$card" ] || continue ;; esac
   if [ ! -f "$models/$file" ]; then
     echo "fetching $file"
     curl -fsSL -C - --retry 5 -o "$models/$file.part" "$url"

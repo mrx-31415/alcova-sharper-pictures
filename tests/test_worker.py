@@ -176,6 +176,32 @@ def test_the_trained_model_draws_every_solid_picture_by_itself(tmp_path, monkeyp
         assert helped == (['blurry'] if soft else ['settle'])      # as before, when the file isn't there
 
 
+@pytest.mark.parametrize('least,solid', [(255, True), (252, True), (90, False)])
+def test_a_layer_in_which_nothing_is_see_through_changes_nothing(tmp_path, least, solid):
+    import worker
+    from contextlib import contextmanager
+    on, seen = [], []
+
+    class Model:
+        @contextmanager
+        def trained(self):
+            on.append(1)
+            yield True
+
+        def make(self, im, size, step=lambda d: None):
+            seen.append(im.mode)
+            return im.resize(size)
+    im = scene(0)
+    layer = Image.new('L', im.size, 255)
+    layer.paste(least, (0, 0, 50, 50))
+    im.putalpha(layer)
+    im.save(tmp_path / 'in.png')
+    w = worker.Worker.__new__(worker.Worker)
+    w.sharpener, w.step = Model(), lambda *a: None
+    made = w.job('1', {'picture': str(tmp_path / 'in.png'), 'out': str(tmp_path)}, {})['file']
+    assert (bool(on), seen, made) == ((True, ['RGB'], 'picture.jpg') if solid else (False, ['RGBA'], 'picture.webp'))
+
+
 def test_a_small_face_is_made_again_and_the_rest_stays(tmp_path, monkeypatch):
     import numpy as np
     import smallfaces

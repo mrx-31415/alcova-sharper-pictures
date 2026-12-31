@@ -16,6 +16,7 @@ os.dup2(2, 1)
 sys.stdout = sys.stderr
 from PIL import Image, ImageChops, ImageOps, ImageStat  # noqa: E402
 
+import seethrough  # noqa: E402
 import sizes  # noqa: E402
 
 IDLE = 60           # seconds without a job before it ends and gives the graphics card back. Alcova starts it again
@@ -121,6 +122,7 @@ class Worker:
         with Image.open(inp['picture']) as f:
             before = ImageOps.exif_transpose(f)
             before.load()
+            before = seethrough.honest(before)
         size = sizes.target(*before.size, min(4096, max(256, int(settings.get('longest_side', 1600)))))
         if size is None:
             return None                      # large enough already

@@ -151,7 +151,7 @@ class Worker:
             elif blurry.is_blurry(before):
                 made = blurry.make(self.sharpener, before, size, far)
             else:
-                made = texture.settle(self.sharpener.make(before, size, far), before, min(100, max(0, int(settings.get('texture', 85)))) / 100)
+                made = texture.settle(self.sharpener.make(before, size, far), before)
         if not alike(made, before):
             raise RuntimeError("the result doesn't look like the picture")
         # Saved with next to no loss: Alcova makes the smaller ones its pages show from this. WebP at 92 took the fine grain

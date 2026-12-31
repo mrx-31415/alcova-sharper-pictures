@@ -14,9 +14,10 @@ Makes the photos of performers and the covers of scenes in [Alcova](https://gith
 
 - **Small pictures become large.** Up to four times larger, up to 1600 pixels on the longest side. A large one keeps its size and only
   becomes sharper.
-- **Soft covers become clear.** A blurry or much compressed picture is drawn by a version of the model that was trained on just those.
-- **People keep looking real.** Such models tend to smooth skin and to draw shadows too hard. The plugin puts the original's fine texture
-  back and keeps the contrast close to it. How much texture is a setting.
+- **Soft covers become clear.** The model was trained further for this plugin, on good, small, blurry and much compressed pictures of people.
+  One model does them all, so there is nothing to choose.
+- **Small faces are made once more, by themselves.** In a wide picture a face may be only a few dozen pixels wide, too small for the model to
+  draw well along with the rest.
 - **The original is always kept.** The sharper one is used as soon as it is made. Compare the two at any time, and go back with one press.
 
 ![Close by: three faces, before and after](docs/close.jpg)
@@ -37,7 +38,7 @@ A Linux computer: the one Alcova runs on, or another that is joined to it as a w
 | | With an NVIDIA card | Without one |
 |---|---|---|
 | **Needs** | 8 GB of graphics memory or more | Any processor |
-| **Result** | The best, as on this page | Softer: a simpler model without the training for soft covers |
+| **Result** | The best, as on this page | Softer: a simpler model without this training |
 | **A picture takes** | A few seconds | From 10 seconds to more than a minute |
 | **Disk** | About 12 GB | Much less, as the large model isn't fetched |
 
@@ -59,6 +60,8 @@ They are free of copyright (CC0), and were made small or soft for this page befo
 
 ## Licences
 
-The plugin is AGPL-3.0. What it fetches has its own: SeedVR2 by ByteDance Seed is Apache 2.0, ComfyUI is GPL-3.0, and
+The plugin is AGPL-3.0. What it fetches has its own: SeedVR2 by ByteDance Seed and our
+[addition to it](https://huggingface.co/mrx-31415/stash-models#sharper-pictures) are Apache 2.0, ComfyUI is GPL-3.0, YuNet, which finds the small
+faces, is MIT, and
 [4xNomosWebPhoto RealPLKSR](https://openmodeldb.info/models/4x-NomosWebPhoto-RealPLKSR) by Philip Hofmann, for computers without a card, is
 CC BY 4.0.
